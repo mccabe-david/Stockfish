@@ -640,11 +640,7 @@ Value Search::Worker::search(
     {
         // Step 2. Check for aborted search and immediate draw
         if (ss->ply >= MAX_PLY)
-        {
-            if (!ss->inCheck)
-                return evaluate(pos);
-            return value_draw(nodes);
-        }
+            return !ss->inCheck ? evaluate(pos) : value_draw(nodes);
 
         if (threads.stop.load(std::memory_order_relaxed) || pos.is_draw(ss->ply))
             return value_draw(nodes);
