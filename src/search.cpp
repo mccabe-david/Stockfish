@@ -313,11 +313,14 @@ void Search::Worker::iterative_deepening() {
         // MultiPV loop. We perform a full root search for each PV line
         for (pvIdx = 0; pvIdx < multiPV; ++pvIdx)
         {
+            // Save current rootMoves[pvIdx] for fast lookup
+            RootMove pvIdxMove = rootMoves[pvIdx];
+
             if (pvIdx == pvLast)
             {
-                pvFirst = pvLast;
+                int tbRankTarget = pvIdxMove.tbRank;
                 for (pvLast++; pvLast < rootMoves.size(); pvLast++)
-                    if (rootMoves[pvLast].tbRank != rootMoves[pvFirst].tbRank)
+                    if (rootMoves[pvLast].tbRank != tbRankTarget)
                         break;
             }
 
@@ -325,8 +328,8 @@ void Search::Worker::iterative_deepening() {
             selDepth = 0;
 
             // Reset aspiration window starting size
-            delta     = 5 + threadIdx % 8 + std::abs(rootMoves[pvIdx].meanSquaredScore) / 9000;
-            Value avg = rootMoves[pvIdx].averageScore;
+            delta     = 5 + threadIdx % 8 + std::abs(pvIdxMove.meanSquaredScore) / 9000;
+            Value avg = pvIdxMove.averageScore;
             alpha     = std::max(avg - delta, -VALUE_INFINITE);
             beta      = std::min(avg + delta, VALUE_INFINITE);
 
